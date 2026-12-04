@@ -97,9 +97,9 @@ double Cyclosyn::abs_integral(double nu, double gmin, double gmax, gsl_spline* d
     auto f = [&](double lr) {
         double gamma = std::sqrt(std::exp(2*lr) + 1);
         gamma = std::min(std::max(gamma, gmin), gmax);
-        emisfunc = cyclosyn_kernel(gamma, nu, bfield);
-        pdensp2_diff_logp = gsl_spline_eval(derivs, gamma, acc_derivs);
-        fac_p = std::pow(constants::emgm * constants::cee, 3); // from p to rho
+        double emisfunc = cyclosyn_kernel(gamma, nu, bfield);
+        double pdensp2_diff_logp = gsl_spline_eval(derivs, gamma, acc_derivs);
+        double fac_p = std::pow(constants::emgm * constants::cee, 3); // from p to rho
         return gamma * std::exp(lr) * emisfunc * pdensp2_diff_logp * fac_p;
     };
 
