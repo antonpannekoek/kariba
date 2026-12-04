@@ -9,22 +9,7 @@
 
 namespace kariba {
 
-//! Synchrotron tables for F(nu/nuc) for calculation of single particle spectrum
-static double arg[47] = {0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.03, 0.05, 0.07,
-                         0.1,    0.2,    0.3,    0.4,   0.5,   0.6,   0.7,  0.8,  0.9,  1.,
-                         1.5,    2.,     2.5,    3.,    3.5,   4.,    4.5,  5.,   5.5,  6.,
-                         6.5,    7.,     7.5,    8.,    8.5,   9.,    9.5,  10.,  12.,  14.,
-                         16.,    18.,    20.,    25.,   30.,   40.,   50.};
-
-static double var[47] = {
-    -1.002e+0, -9.031e-1, -7.696e-1, -6.716e-1, -5.686e-1, -4.461e-1, -3.516e-1, -2.125e-1,
-    -1.537e-1, -1.192e-1, -8.725e-2, -4.383e-2, -3.716e-2, -4.528e-2, -5.948e-2, -7.988e-2,
-    -1.035e-1, -1.296e-1, -1.586e-1, -1.838e-1, -3.507e-1, -5.214e-1, -6.990e-1, -8.861e-1,
-    -1.073e+0, -1.267e+0, -1.470e+0, -1.670e+0, -1.870e+0, -2.073e+0, -2.279e+0, -2.483e+0,
-    -2.686e+0, -2.893e+0, -3.097e+0, -3.303e+0, -3.510e+0, -3.717e+0, -4.550e+0, -5.388e+0,
-    -6.230e+0, -7.075e+0, -7.921e+0, -1.005e+1, -1.218e+1, -1.646e+1, -2.076e+1};
-
-Cyclosyn::~Cyclosyn() { gsl_spline_free(syn_f), gsl_interp_accel_free(syn_acc); }
+Cyclosyn::~Cyclosyn() { }
 
 //! This constructor initializes the arrays and interpolations. In this case,
 //! calculations are done in frequency space, not in photon energies.
@@ -35,13 +20,9 @@ Cyclosyn::Cyclosyn(size_t size) : Radiation(size) {
 
     counterjet = false;
 
-    syn_acc = gsl_interp_accel_alloc();
-    syn_f = gsl_spline_alloc(gsl_interp_cspline, 47);
-
-    gsl_spline_init(syn_f, arg, var, 47);
 }
 
-double cyclosyn_kernel(double gamma, double nu, double b, gsl_spline* syn, gsl_interp_accel* acc_syn) {
+double cyclosyn_kernel(double gamma, double nu, double b) {
     double nu_c, x, emisfunc, nu_larmor, psquared;
     // this is in the synchrotron regime
     // use the approximation for the pitch angle averaged version from 
@@ -50,14 +31,6 @@ double cyclosyn_kernel(double gamma, double nu, double b, gsl_spline* syn, gsl_i
         nu_c = (3. * constants::charg * b * std::pow(gamma, 2.)) /
                (4. * constants::pi * constants::emgm * constants::cee);
         x = nu / nu_c;
-        // This is F(x) , which is not pitch angle averaged
-        // if (x <= 1.e-4) {
-        //     emisfunc = 4. * constants::pi * std::cbrt(x / 2.) / (sqrt(3.) * 2.68);
-        // } else if (x > 50.) {
-        //     emisfunc = sqrt(constants::pi * x / 2.) * std::exp(-x);
-        // } else {
-        //     emisfunc = std::pow(10., gsl_spline_eval(syn, x, acc_syn));
-        // }
         if (x <= 700) {
             double x13 = std::cbrt(x);   // more stable than pow(x, 1./3.)
             double x23 = x13 * x13;
@@ -81,82 +54,68 @@ double cyclosyn_kernel(double gamma, double nu, double b, gsl_spline* syn, gsl_i
     return emisfunc;
 }
 
-//! Single particle emissivity/absorption coefficient calculations
-double cyclosyn_emis(double log_rho, void* pars) {
-    CyclosynEmisParams* params = static_cast<CyclosynEmisParams*>(pars);
-    double nu = params->nu;
-    double b = params->b;
-    gsl_spline* syn = params->syn;
-    gsl_interp_accel* acc_syn = params->acc_syn;
-    gsl_spline* eldis = params->eldis;
-    gsl_interp_accel* acc_eldis = params->acc_eldis;
-
-    double gamma, emisfunc, ngamma, nlogp, norm_em;
-    gamma = std::sqrt(std::exp(2*log_rho) + 1);
-    emisfunc = cyclosyn_kernel(gamma, nu, b, syn, acc_syn);
-    ngamma = gsl_spline_eval(eldis, gamma, acc_eldis);
-    nlogp = (gamma*gamma - 1)/gamma * ngamma; // dn/dlogp = p dn/dp = p dgamma/dp dn/dgamma
-    norm_em = sqrt(3.) * std::pow(constants::charg, 3) * b / constants::emerg;
-    return nlogp * emisfunc * norm_em;
-}
-
-double cyclosyn_abs(double log_rho, void* pars) {
-    CyclosynAbsParams* params = static_cast<CyclosynAbsParams*>(pars);
-    double nu = (params->nu);
-    double b = (params->b);
-    gsl_spline* syn = (params->syn);
-    gsl_interp_accel* acc_syn = (params->acc_syn);
-    gsl_spline* derivs = (params->derivs);
-    gsl_interp_accel* acc_derivs = (params->acc_derivs);
-
-    // using eg. Ghisellini & Svensson 1991, eq 1
-    double gamma, rho, emisfunc, pdensp2_diff_logp, nlogp, norm_em, norm_ab, fac_p;
-    gamma = std::sqrt(std::exp(2*log_rho) + 1);
-    rho = std::exp(log_rho);
-    emisfunc = cyclosyn_kernel(gamma, nu, b, syn, acc_syn);
-    pdensp2_diff_logp = gsl_spline_eval(derivs, gamma, acc_derivs);
-    norm_em = sqrt(3.) * std::pow(constants::charg, 3) * b / constants::emerg;
-    norm_ab = - std::pow(nu, -2.) / (8. * constants::pi * constants::emgm);
-    fac_p = std::pow(constants::emgm * constants::cee, 3); // from p to rho
-    return norm_ab * gamma * rho * norm_em * emisfunc * pdensp2_diff_logp * fac_p;
-}
 
 //! Integrals of single particle emissivity/absorption coefficient over particle
 //! distribution
 double Cyclosyn::emis_integral(double nu, double gmin, double gmax, gsl_spline* eldis,
                                gsl_interp_accel* acc_eldis) {
-    double result1, error1;
-    gsl_integration_workspace* w1;
-    w1 = gsl_integration_workspace_alloc(100);
-    gsl_function F1;
-    auto F1params = CyclosynEmisParams{nu, bfield, syn_f, syn_acc, eldis, acc_eldis};
-    F1.function = &cyclosyn_emis;
-    F1.params = &F1params;
-    double rho_min = std::sqrt(gmin*gmin - 1);
-    double rho_max = std::sqrt(gmax*gmax - 1);
-    gsl_integration_qag(&F1, std::log(rho_min), std::log(rho_max), 1e1, 1e1, 100, 2, w1, &result1,
-                        &error1);
-    gsl_integration_workspace_free(w1);
+    // integration in log rho
 
-    return result1;
+    const double a   = std::log(std::sqrt(gmin*gmin - 1));
+    const double bnd = std::log(std::sqrt(gmax*gmax - 1));
+    const double h   = 0.2;                         // fixed resolution in ln(rho)
+    const int    n   = static_cast<int>((bnd - a) / h);   // number of full panels
+
+    auto f = [&](double lr) {
+        double gamma = std::sqrt(std::exp(2*lr) + 1);
+        gamma = std::min(std::max(gamma, gmin), gmax);
+        double nlogp = (gamma*gamma - 1)/gamma * gsl_spline_eval(eldis, gamma, acc_eldis);
+        return nlogp * cyclosyn_kernel(gamma, nu, bfield);
+    };
+
+    double sum = 0.5 * f(a);
+    for (int k = 1; k <= n; ++k) sum += f(a + k*h);
+    sum -= 0.5 * f(a + n*h);                        // last full node gets weight 1/2 here...
+    double result = h * sum;
+
+    // ...and the partial panel [a+n*h, bnd] uses the trapezoid rule
+    double x_n  = a + n*h;
+    double rest = bnd - x_n;                        // 0 <= rest < h
+    result += 0.5 * rest * (f(x_n) + f(bnd));
+    return result * sqrt(3.) * std::pow(constants::charg, 3) * bfield / constants::emerg;
 }
 
 double Cyclosyn::abs_integral(double nu, double gmin, double gmax, gsl_spline* derivs,
                               gsl_interp_accel* acc_derivs) {
-    double result1, error1;
-    gsl_integration_workspace* w1;
-    w1 = gsl_integration_workspace_alloc(100);
-    gsl_function F1;
-    auto F1params = CyclosynAbsParams{nu, bfield, syn_f, syn_acc, derivs, acc_derivs};
-    F1.function = &cyclosyn_abs;
-    F1.params = &F1params;
-    double rho_min = std::sqrt(gmin*gmin - 1);
-    double rho_max = std::sqrt(gmax*gmax - 1);
-    gsl_integration_qag(&F1, std::log(rho_min), std::log(rho_max), 1e1, 1e1, 100, 2, w1, &result1,
-                        &error1);
-    gsl_integration_workspace_free(w1);
+    // integration in log rho
 
-    return result1;
+    const double a   = std::log(std::sqrt(gmin*gmin - 1));
+    const double bnd = std::log(std::sqrt(gmax*gmax - 1));
+    const double h   = 0.2;                         // fixed resolution in ln(rho)
+    const int    n   = static_cast<int>((bnd - a) / h);   // number of full panels
+
+    auto f = [&](double lr) {
+        double gamma = std::sqrt(std::exp(2*lr) + 1);
+        gamma = std::min(std::max(gamma, gmin), gmax);
+        emisfunc = cyclosyn_kernel(gamma, nu, bfield);
+        pdensp2_diff_logp = gsl_spline_eval(derivs, gamma, acc_derivs);
+        fac_p = std::pow(constants::emgm * constants::cee, 3); // from p to rho
+        return gamma * std::exp(lr) * emisfunc * pdensp2_diff_logp * fac_p;
+    };
+
+    double sum = 0.5 * f(a);
+    for (int k = 1; k <= n; ++k) sum += f(a + k*h);
+    sum -= 0.5 * f(a + n*h);                        // last full node gets weight 1/2 here...
+    double result = h * sum;
+
+    // ...and the partial panel [a+n*h, bnd] uses the trapezoid rule
+    double x_n  = a + n*h;
+    double rest = bnd - x_n;                        // 0 <= rest < h
+    result += 0.5 * rest * (f(x_n) + f(bnd));
+
+    double norm_em = sqrt(3.) * std::pow(constants::charg, 3) * bfield / constants::emerg;
+    double norm_ab = - std::pow(nu, -2.) / (8. * constants::pi * constants::emgm);
+    return result * norm_em * norm_ab;
 }
 
 //! Comoving and observed specific luminosity for the input particle distribution
@@ -185,22 +144,6 @@ void Cyclosyn::cycsyn_spectrum(double gmin, double gmax, gsl_spline* eldis,
                 num_phot_obs[k + size] = 0;
             }
         } else {
-            // elcons = sqrt(3.) * (constants::charg * constants::charg * constants::charg) * bfield *
-            //          sin(pitch) / constants::emerg;
-            // acons = -constants::cee * constants::cee /
-            //         (8. * constants::pi * std::pow(en_phot[k] / constants::herg, 2.));
-            // asyn = acons * elcons * abs;
-            // cyclosyn_absorption_rate[k] = asyn * constants::cee * constants::pi;
-            
-            // epsasyn = emis / (acons * abs);
-            
-            // // This includes skin depth/viewing angle effects for cylinder case
-
-            // if (geometry == "cylinder") {
-            //     tsyn_obs = constants::pi / 2. * asyn * r / (dopfac * sin(angle));
-            // } else {
-            //     tsyn_obs = constants::pi / 3. * asyn * r;
-            // }
 
             cyclosyn_absorption_rate[k] = alpha_abs * constants::cee;
             double l_average = r;

@@ -9,8 +9,6 @@ class Cyclosyn : public Radiation {
   protected:
     double bfield;     // Magnetic field in emitting region
     double mass_gr;    // Mass of the emitting particle
-    gsl_spline* syn_f;
-    gsl_interp_accel* syn_acc;
     std::vector<double> cyclosyn_absorption_rate;
 
   public:
@@ -37,9 +35,7 @@ class Cyclosyn : public Radiation {
 
     const std::vector<double>& get_cyclosyn_absorption_rate() const { return cyclosyn_absorption_rate; }
 
-    friend double cyclosyn_kernel(double gamma, double nu, double b, gsl_spline* syn, gsl_interp_accel* acc_syn);
-    friend double cyclosyn_emis(double log_gamma, void* pars);
-    friend double cyclosyn_abs(double log_gamma, void* pars);
+    friend double cyclosyn_kernel(double gamma, double nu, double b);
 };
 
 }    // namespace kariba
