@@ -128,7 +128,10 @@ void Cyclosyn::cycsyn_spectrum(double gmin, double gmax, gsl_spline* eldis,
     double absfac, tau_syn, tau_syn_obs, absfac_obs;
     double dopfac_cj;
 
-    dopfac_cj = dopfac * (1. - beta * cos(angle)) / (1. + beta * cos(angle));
+    // numerical stability of -expm1(-tau)/tau
+    auto expm1tau = [](double tau) { return tau < 1e-8 ? 1.0 - 0.5*tau : -std::expm1(-tau)/tau; };
+
+    dopfac_cj = dopfac * (1. - beta * std::cos(angle)) / (1. + beta * std::cos(angle));
 
     size_t size = en_phot.size();
     for (size_t k = 0; k < size; k++) {
@@ -138,45 +141,40 @@ void Cyclosyn::cycsyn_spectrum(double gmin, double gmax, gsl_spline* eldis,
         }
         j_emis = emis_integral(en_phot[k] / constants::herg, gmin, gmax, eldis, acc_eldis);
         alpha_abs = abs_integral(en_phot[k] / constants::herg, gmin, gmax, eldis_diff, acc_eldis_diff);
-        if (std::log10(j_emis) < -150. || std::log10(alpha_abs) < -150.) {
-            num_phot_obs[k] = 0;
-            if (counterjet == true) {
-                num_phot_obs[k + size] = 0;
-            }
-        } else {
 
-            cyclosyn_absorption_rate[k] = alpha_abs * constants::cee;
-            double l_average = r;
-            // average path lengths
-            if (geometry == "cylinder") {
-                l_average *= constants::pi / 2.;
-            } else {
-                l_average *= constants::pi / 3.;
-            }
-            double t_esc = l_average / constants::cee; 
-            tau_syn = l_average * alpha_abs;
-            // numerically stable -( exp(-tsyn) - 1 )
-            absfac = - std::expm1(-tau_syn);
-            // observed opacities changed by doppler factor and viewing angle
-            tau_syn_obs = tau_syn / dopfac;
-            if (geometry == "cylinder") {
-                tau_syn_obs *= 1/sin(angle); // this is spooky for theta = 0 ? 
-            }
-            absfac_obs = - std::expm1(-tau_syn_obs) / alpha_abs;
-            double cross_section_circle = constants::pi * r * r;
-            num_phot[k] =  cross_section_circle * absfac * j_emis/alpha_abs;
-            double projected_area = 2. * r * z; // diameter * height -> lacks projection for headon?
-            num_phot_obs[k] = projected_area * absfac_obs * j_emis * std::pow(dopfac, dopnum);
-            // num_phot_obs[k] = projected_area * r* t_esc * j_emis * std::pow(dopfac, dopnum);
-
-            if (counterjet == true) {
-                tau_syn_obs *= dopfac/dopfac_cj;
-                absfac_obs = - std::expm1(-tau_syn_obs) / alpha_abs;
-                num_phot_obs[k + size] = projected_area * absfac_obs * j_emis * std::pow(dopfac_cj, dopnum);
-            } else {
-                num_phot_obs[k + size] = 0.;
-            }
+        // sanitize: NaN/inf/negative alpha -> treat as no absorption
+        if (!std::isfinite(alpha_abs) || alpha_abs < 0.) alpha_abs = 0.;
+        
+        if (!(j_emis > 1e-150)) { // also catches NaN
+            num_phot[k] = 0.; cyclosyn_absorption_rate[k] = 0.;
+            num_phot_obs[k] = 0.; num_phot_obs[k + size] = 0.;
+            continue;
         }
+        
+        cyclosyn_absorption_rate[k] = alpha_abs * constants::cee;
+        
+        // average path lengths
+        double l_average = r * constants::pi * (geometry == "cylinder" ? 1./2. : 1./3.);
+        double l_obs = l_average / dopfac;
+        if (geometry == "cylinder") l_obs /= std::sin(angle); // this is spooky for theta = 0 ? 
+        
+        double tau     = alpha_abs * l_average;
+        double tau_obs = alpha_abs * l_obs;
+        
+        double cross_section_circle = constants::pi * r * r;
+        double projected_area       = 2. * r * z;
+
+        num_phot[k]     = cross_section_circle * l_average * g(tau) * j_emis;
+        num_phot_obs[k] = projected_area * l_obs * g(tau_obs) * j_emis * std::pow(dopfac, dopnum);
+        
+        if (counterjet) {
+            double l_cj = l_obs * dopfac / dopfac_cj;
+            num_phot_obs[k + size] = projected_area * l_cj * g(alpha_abs * l_cj)
+                                     * j_emis * std::pow(dopfac_cj, dopnum);
+        } else {
+            num_phot_obs[k + size] = 0.;
+        }
+        
     }
 }
 
