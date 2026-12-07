@@ -129,7 +129,7 @@ void Cyclosyn::cycsyn_spectrum(double gmin, double gmax, gsl_spline* eldis,
     double dopfac_cj;
 
     // numerical stability of -expm1(-tau)/tau
-    auto expm1tau = [](double tau) { return tau < 1e-8 ? 1.0 - 0.5*tau : -std::expm1(-tau)/tau; };
+    auto expm1tau_tau = [](double tau) { return tau < 1e-8 ? 1.0 - 0.5*tau : -std::expm1(-tau)/tau; };
 
     dopfac_cj = dopfac * (1. - beta * std::cos(angle)) / (1. + beta * std::cos(angle));
 
@@ -164,12 +164,12 @@ void Cyclosyn::cycsyn_spectrum(double gmin, double gmax, gsl_spline* eldis,
         double cross_section_circle = constants::pi * r * r;
         double projected_area       = 2. * r * z;
 
-        num_phot[k]     = cross_section_circle * l_average * g(tau) * j_emis;
-        num_phot_obs[k] = projected_area * l_obs * g(tau_obs) * j_emis * std::pow(dopfac, dopnum);
+        num_phot[k]     = cross_section_circle * l_average * expm1tau_tau(tau) * j_emis;
+        num_phot_obs[k] = projected_area * l_obs * expm1tau_tau(tau_obs) * j_emis * std::pow(dopfac, dopnum);
         
         if (counterjet) {
             double l_cj = l_obs * dopfac / dopfac_cj;
-            num_phot_obs[k + size] = projected_area * l_cj * g(alpha_abs * l_cj)
+            num_phot_obs[k + size] = projected_area * l_cj * expm1tau_tau(alpha_abs * l_cj)
                                      * j_emis * std::pow(dopfac_cj, dopnum);
         } else {
             num_phot_obs[k + size] = 0.;
