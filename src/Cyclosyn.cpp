@@ -13,7 +13,12 @@ Cyclosyn::~Cyclosyn() { }
 
 //! This constructor initializes the arrays and interpolations. In this case,
 //! calculations are done in frequency space, not in photon energies.
-Cyclosyn::Cyclosyn(size_t size) : Radiation(size) {
+Cyclosyn::Cyclosyn(size_t size, double dlgp_el_integration) : Radiation(size),
+    dlgp_el_integration(dlgp_el_integration) {
+    
+    if (!(dlgp_el_integration > 0.0) || !std::isfinite(dlgp_el_integration))
+        throw std::invalid_argument("dlgp_el_integration must be finite and > 0");
+    
     en_phot_obs.resize(en_phot_obs.size() * 2, 0.0);
     num_phot_obs.resize(num_phot_obs.size() * 2, 0.0);
     cyclosyn_absorption_rate.resize(size, 0.0);
@@ -63,7 +68,7 @@ double Cyclosyn::emis_integral(double nu, double gmin, double gmax, gsl_spline* 
 
     const double a   = std::log(std::sqrt(gmin*gmin - 1));
     const double bnd = std::log(std::sqrt(gmax*gmax - 1));
-    const double h   = 0.2;                         // fixed resolution in ln(rho)
+    const double h   = dlgp_el_integration;                         // fixed resolution in ln(rho)
     const int    n   = static_cast<int>((bnd - a) / h);   // number of full panels
 
     auto f = [&](double lr) {
@@ -91,7 +96,7 @@ double Cyclosyn::abs_integral(double nu, double gmin, double gmax, gsl_spline* d
 
     const double a   = std::log(std::sqrt(gmin*gmin - 1));
     const double bnd = std::log(std::sqrt(gmax*gmax - 1));
-    const double h   = 0.2;                         // fixed resolution in ln(rho)
+    const double h   = dlgp_el_integration;                         // fixed resolution in ln(rho)
     const int    n   = static_cast<int>((bnd - a) / h);   // number of full panels
 
     auto f = [&](double lr) {
