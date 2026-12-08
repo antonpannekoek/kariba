@@ -14,7 +14,7 @@ class Cyclosyn : public Radiation {
 
   public:
     ~Cyclosyn();
-    Cyclosyn(size_t size, double dlogp_el_integration = 0.3);
+    Cyclosyn(size_t size, double dlogp_el_integration = 0.5);
 
     virtual double emis_integral(double nu, double gmin, double gmax, gsl_spline* eldis,
                                  gsl_interp_accel* acc_eldis);
