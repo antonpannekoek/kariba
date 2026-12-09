@@ -9,13 +9,12 @@ class Cyclosyn : public Radiation {
   protected:
     double bfield;     // Magnetic field in emitting region
     double mass_gr;    // Mass of the emitting particle
-    gsl_spline* syn_f;
-    gsl_interp_accel* syn_acc;
+    double dlogp_el_integration;
     std::vector<double> cyclosyn_absorption_rate;
 
   public:
     ~Cyclosyn();
-    Cyclosyn(size_t size);
+    Cyclosyn(size_t size, double dlogp_el_integration = 0.5);
 
     virtual double emis_integral(double nu, double gmin, double gmax, gsl_spline* eldis,
                                  gsl_interp_accel* acc_eldis);
@@ -37,9 +36,7 @@ class Cyclosyn : public Radiation {
 
     const std::vector<double>& get_cyclosyn_absorption_rate() const { return cyclosyn_absorption_rate; }
 
-    friend double cyclosyn_kernel(double gamma, double nu, double b, gsl_spline* syn, gsl_interp_accel* acc_syn);
-    friend double cyclosyn_emis(double log_gamma, void* pars);
-    friend double cyclosyn_abs(double log_gamma, void* pars);
+    friend double cyclosyn_kernel(double gamma, double nu, double b);
 };
 
 }    // namespace kariba

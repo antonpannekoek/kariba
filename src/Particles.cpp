@@ -90,38 +90,37 @@ void Particles::initialize_pdens() {
 // }
 
 void Particles::differentiate() {
-    const size_t size = gdens.size();
 
-    // Work in log space.  Guard against zero/negative gdens with a floor
-    // (should not occur for physical distributions, but avoids log(0)).
+    const size_t size = gdens.size();
+    const double power = 2.;
     const double floor_val = 1e-300;
 
-    auto safe_log = [&](double x) -> double {
-        return std::log(std::max(x, floor_val));
-    };
-
-    for (size_t i = 0; i < size; i++) {
-        double d_lnf_d_lnp; // f = dn/dp * p^-2, as in syn. absorption coefficient
-        double power = 2.;
-
-        if (i == 0) {
-            // Forward difference
-            d_lnf_d_lnp = safe_log(ndens[1]/ndens[0] * std::pow(p[0]/p[1], power)) /
-                          safe_log(p[1]/p[0]);
-        } else if (i == size - 1) {
-            // Backward difference
-            d_lnf_d_lnp = safe_log(ndens[size-1]/ndens[size-2] * std::pow(p[size-2]/p[size-1], power)) /
-                          safe_log(p[size-1]/p[size-2]);
-        } else {
-            // Centered difference in log-log space
-            d_lnf_d_lnp = safe_log(ndens[i+1]/ndens[i-1] * std::pow(p[i-1]/p[i+1], power)) /
-                          safe_log(p[i+1]/p[i-1]);
-        }
-
-        pdensp2_diff_logp[i] = (ndens[i]/std::pow(p[i], power)) * d_lnf_d_lnp;
-        // multiply later, this is in p = rho * m_e * c
-        // pdensp2_diff_logp[i] *= std::pow(mass_gr * constants::cee, 3);
+    // Work in log space. Guard against zero/negative gdens with a floor
+    std::vector<double> lnp(size), lnf(size);
+    std::vector<char> ok(size);
+    for (size_t i = 0; i < size; ++i) {
+        ok[i]  = std::isfinite(ndens[i]) && ndens[i] > floor_val;
+        lnp[i] = std::log(p[i]);
+        // f = dn/dp * p^-2, as in syn. absorption coefficient
+        lnf[i] = ok[i] ? std::log(ndens[i]) - power*lnp[i] : 0.0;
     }
+
+    for (size_t i = 0; i < size; ++i) {
+        // gives d_lnf_d_lnp=0 when density goes below floor threshold
+        if (!ok[i]) { pdensp2_diff_logp[i] = 0.0; continue; }
+
+        size_t lo = (i == 0)        ? i : i - 1;
+        size_t hi = (i == size - 1) ? i : i + 1;
+        if (!ok[lo]) lo = i;            // fall back to one-sided difference
+        if (!ok[hi]) hi = i;
+
+        double d_lnf_d_lnp = (hi == lo) ? 0.0
+                           : (lnf[hi] - lnf[lo]) / (lnp[hi] - lnp[lo]);
+
+        // multiply later, this is in p = rho * m_e * c
+        pdensp2_diff_logp[i] = (ndens[i]/std::pow(p[i], power)) * d_lnf_d_lnp;
+    }
+
 }
 
 
