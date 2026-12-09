@@ -13,7 +13,7 @@ var searchData=
   ['pmax_5fpl_10',['pmax_pl',['../classkariba_1_1Mixed.html#a6e6273849c8260b492e88c6d079519a9',1,'kariba::Mixed']]],
   ['pmax_5fth_11',['pmax_th',['../classkariba_1_1Mixed.html#a24e612eb446d4600ca7ae0ff89f5683f',1,'kariba::Mixed']]],
   ['pmgm_12',['pmgm',['../namespacekariba_1_1constants.html#a806f3c0d8eabd561a21439a0c6553a21',1,'kariba::constants']]],
-  ['pmin_13',['pmin',['../classkariba_1_1Kappa.html#acc98b9c3a6f14fa145e5c87a084d2e18',1,'kariba::Kappa::pmin'],['../classkariba_1_1Powerlaw.html#a573f33efba50f7733037a50ff9c7f457',1,'kariba::Powerlaw::pmin'],['../classkariba_1_1Bknpower.html#a0bd917294717f808adc95a50c30af2c5',1,'kariba::Bknpower::pmin']]],
+  ['pmin_13',['pmin',['../classkariba_1_1Bknpower.html#a0bd917294717f808adc95a50c30af2c5',1,'kariba::Bknpower::pmin'],['../classkariba_1_1Kappa.html#acc98b9c3a6f14fa145e5c87a084d2e18',1,'kariba::Kappa::pmin'],['../classkariba_1_1Powerlaw.html#a573f33efba50f7733037a50ff9c7f457',1,'kariba::Powerlaw::pmin']]],
   ['pmin_5fpl_14',['pmin_pl',['../classkariba_1_1Mixed.html#a9abb3b2f11129a8a69797860d6981402',1,'kariba::Mixed']]],
   ['pmin_5fth_15',['pmin_th',['../classkariba_1_1Mixed.html#adc36ab4933b0932b575db77e1eaba7d2',1,'kariba::Mixed']]],
   ['product_16',['product',['../structkariba_1_1HetaParams.html#a7330df3a3797754cd4f878f5c0061da0',1,'kariba::HetaParams']]],

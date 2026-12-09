@@ -52,9 +52,9 @@ var NAVTREE =
       [ "Namespacing", "md_considerations.html#autotoc_md16", [
         [ "Constants", "md_considerations.html#autotoc_md17", null ]
       ] ],
-      [ "Use of <tt>size_t</tt> and variable types", "md_considerations.html#autotoc_md18", [
+      [ "Use of <span class=\"tt\">size_t</span> and variable types", "md_considerations.html#autotoc_md18", [
         [ "Replacement of other variable types", "md_considerations.html#autotoc_md19", null ],
-        [ "Use of <tt>auto</tt>", "md_considerations.html#autotoc_md20", null ]
+        [ "Use of <span class=\"tt\">auto</span>", "md_considerations.html#autotoc_md20", null ]
       ] ],
       [ "Unit testing", "md_considerations.html#autotoc_md21", null ],
       [ "Other improvements and issues", "md_considerations.html#autotoc_md22", null ]
@@ -138,11 +138,12 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BBody_8cpp.html",
-"classkariba_1_1Compton.html#a6ae7a4965c15c2208fe63eb4c2b7e187",
-"classkariba_1_1Particles.html#a46ae44d518ead5b8d376d6cdabaa9a70",
-"functions_y.html",
-"structkariba_1_1HetaParams.html"
+"classkariba_1_1Cyclosyn.html#a7ce61a117a0537ec166de2594cc76222",
+"classkariba_1_1Radiation.html#a53d1dfd220bcc0a78330d1aa5d6fded3",
+"namespacekariba_1_1constants.html#a3ea6ba077cc40119ea695da4b3e26d5c",
+"structkariba_1_1ThParams.html"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

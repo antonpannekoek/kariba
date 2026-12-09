@@ -28,10 +28,10 @@ var searchData=
   ['get_5fypar_25',['get_ypar',['../classkariba_1_1Compton.html#aa468501e9c50ca14cc521e17dce4e4c3',1,'kariba::Compton']]],
   ['git_20setup_26',['Git setup',['../md_using.html#autotoc_md57',1,'']]],
   ['github_20actions_27',['GitHub actions',['../md_testing.html#autotoc_md49',1,'']]],
-  ['gp_5fmax_28',['gp_max',['../structkariba_1_1HetaParams.html#af049e7fcc5d5123f482095d8d6d6e1b3',1,'kariba::HetaParams::gp_max'],['../structkariba_1_1HetagParams.html#afeda11154d2aa9543d9bc29c00b46e80',1,'kariba::HetagParams::gp_max']]],
+  ['gp_5fmax_28',['gp_max',['../structkariba_1_1HetagParams.html#afeda11154d2aa9543d9bc29c00b46e80',1,'kariba::HetagParams::gp_max'],['../structkariba_1_1HetaParams.html#af049e7fcc5d5123f482095d8d6d6e1b3',1,'kariba::HetaParams::gp_max']]],
   ['gp_5fmin_29',['gp_min',['../structkariba_1_1HetagParams.html#a9683b661b3831dc4d46cc0c08c2e6758',1,'kariba::HetagParams::gp_min'],['../structkariba_1_1HetaParams.html#a8982b7cf9f9eee4d524c2026be7ae275',1,'kariba::HetaParams::gp_min']]],
   ['gr_5fto_5fkev_30',['gr_to_kev',['../namespacekariba_1_1constants.html#aa84dd07af62584fc8a13d9186abaf5a4',1,'kariba::constants']]],
-  ['grays_31',['grays',['../classkariba_1_1Grays.html#ab10198044a8a0ff7e1319a17066b15bf',1,'kariba::Grays::Grays()'],['../classkariba_1_1Grays.html',1,'kariba::Grays']]],
+  ['grays_31',['Grays',['../classkariba_1_1Grays.html',1,'kariba::Grays'],['../classkariba_1_1Grays.html#ab10198044a8a0ff7e1319a17066b15bf',1,'kariba::Grays::Grays()']]],
   ['gspec_5fpp_32',['gspec_pp',['../namespacekariba.html#a5f6fe940dba73024010b3202a1075b38',1,'kariba']]],
   ['guidelines_20and_20tips_33',['Some style guidelines and tips',['../md_style-and-tips.html#autotoc_md34',1,'']]]
 ];
